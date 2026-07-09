@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ILS Srinagar ChatBot</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+        background: #0d1117;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .chat-container {
+        width: 420px;
+        height: 650px;
+        background: #161b22;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid #30363d;
+    }
+
+    .chat-header {
+        background: linear-gradient(135deg, #1f6feb, #58a6ff);
+        color: white;
+        padding: 18px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .chat-header span {
+        display: block;
+        font-size: 12px;
+        font-weight: 400;
+        opacity: 0.9;
+        margin-top: 3px;
+    }
+
+    .chat-box {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .message {
+        max-width: 75%;
+        padding: 10px 14px;
+        border-radius: 14px;
+        font-size: 14px;
+        line-height: 1.4;
+        word-wrap: break-word;
+    }
+
+    .bot-message {
+        background: #21262d;
+        color: #c9d1d9;
+        align-self: flex-start;
+        border-bottom-left-radius: 4px;
+    }
+
+    .user-message {
+        background: #1f6feb;
+        color: white;
+        align-self: flex-end;
+        border-bottom-right-radius: 4px;
+    }
+
+    .typing {
+        font-style: italic;
+        color: #8b949e;
+        font-size: 13px;
+        align-self: flex-start;
+        padding-left: 5px;
+    }
+
+    .chat-input {
+        display: flex;
+        padding: 12px;
+        background: #161b22;
+        border-top: 1px solid #30363d;
+    }
+
+    .chat-input input {
+        flex: 1;
+        padding: 12px 14px;
+        border-radius: 25px;
+        border: 1px solid #30363d;
+        background: #0d1117;
+        color: #c9d1d9;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .chat-input input::placeholder {
+        color: #6e7681;
+    }
+
+    .chat-input button {
+        margin-left: 10px;
+        padding: 0 20px;
+        border: none;
+        border-radius: 25px;
+        background: #1f6feb;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .chat-input button:hover {
+        background: #388bfd;
+    }
+
+    /* Scrollbar styling */
+    .chat-box::-webkit-scrollbar {
+        width: 6px;
+    }
+    .chat-box::-webkit-scrollbar-thumb {
+        background: #30363d;
+        border-radius: 10px;
+    }
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        ILS Srinagar ChatBot
+        <span>Ask me about courses, admissions, fees & more</span>
+    </div>
+
+    <div class="chat-box" id="chat-box">
+        <div class="message bot-message">
+            Hello! Welcome to the ILS Srinagar Dataset Hub. How can I assist you today?
+        </div>
+    </div>
+
+    <div class="chat-input">
+        <input type="text" id="user-input" placeholder="Type your message..." autocomplete="off">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    const chatBox = document.getElementById("chat-box");
+    const userInput = document.getElementById("user-input");
+
+    userInput.addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            sendMessage();
+        }
+    });
+
+    function appendMessage(text, sender) {
+        const msgDiv = document.createElement("div");
+        msgDiv.classList.add("message", sender === "user" ? "user-message" : "bot-message");
+        msgDiv.textContent = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function showTyping() {
+        const typingDiv = document.createElement("div");
+        typingDiv.classList.add("typing");
+        typingDiv.id = "typing-indicator";
+        typingDiv.textContent = "Bot is typing...";
+        chatBox.appendChild(typingDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function removeTyping() {
+        const typingDiv = document.getElementById("typing-indicator");
+        if (typingDiv) typingDiv.remove();
+    }
+
+    async function sendMessage() {
+        const message = userInput.value.trim();
+        if (!message) return;
+
+        appendMessage(message, "user");
+        userInput.value = "";
+        showTyping();
+
+        try {
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: message })
+            });
+
+            const data = await response.json();
+            removeTyping();
+            appendMessage(data.response, "bot");
+        } catch (error) {
+            removeTyping();
+            appendMessage("Server se connect nahi ho paya. Dobara try karo.", "bot");
+        }
+    }
+</script>
+
+</body>
+</html>
